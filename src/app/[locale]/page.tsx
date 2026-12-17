@@ -42,7 +42,10 @@ const websiteSchema = {
 };
 
 export default function Page() {
-  const recentPosts = getAllPosts().slice(0, 4);
+  // Editorial pin: retain until at least 24 hours after production publication.
+  const posts = getAllPosts();
+  const featured = posts.find((post) => post.slug === "ai-skills-confidence-gap-prove-you-can-use-ai-2026");
+  const recentPosts = featured ? [featured] : posts.slice(0, 1);
   const orgSchema = organizationSchema();
   return (
     <>
