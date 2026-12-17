@@ -654,18 +654,20 @@ export default function HomeClient({ recentPosts }: { recentPosts: Omit<Post, "c
                 {th("blog.all")}
               </Link>
             </div>
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid gap-6">
               {recentPosts.map((post) => (
                 <Link
                   key={post.slug}
                   href={`/blog/${post.slug}`}
+                  onClick={() => trackCtaClicked({ cta_text: post.title, cta_location: "homepage_featured_article", destination: `/blog/${post.slug}`, blog_slug: post.slug })}
                   className="group block bg-slate-900/60 border border-slate-800 hover:border-teal-800/60 rounded-2xl p-6 transition-all duration-200 hover:bg-slate-800/60"
                 >
-                  <p className="text-slate-500 text-xs mb-3">{post.readingTime}</p>
+                  <p className="text-teal-400 text-xs mb-3">{post.featureLabel ?? post.readingTime}</p>
+                  <time dateTime={post.date} className="text-slate-400 text-xs block mb-3">{post.date} · {post.readingTime}</time>
                   <h3 className="text-white font-bold text-base leading-snug mb-3 group-hover:text-teal-300 transition-colors">
                     {post.title}
                   </h3>
-                  <p className="text-slate-400 text-sm leading-relaxed line-clamp-3">{post.excerpt}</p>
+                  <p className="text-slate-400 text-sm leading-relaxed line-clamp-3">{post.featureCopy ?? post.excerpt}</p>
                 </Link>
               ))}
             </div>

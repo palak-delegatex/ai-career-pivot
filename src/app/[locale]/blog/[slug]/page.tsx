@@ -5,6 +5,7 @@ import { MDXRemote } from "next-mdx-remote/rsc";
 import { getTranslations } from "next-intl/server";
 import { getAllSlugs, getPost } from "@/lib/blog";
 import SiteNav from "@/components/SiteNav";
+import ArticleDepthTracker from "@/components/blog/ArticleDepthTracker";
 import BlogCtaLink from "@/components/BlogCtaLink";
 import BlogShareButtons from "@/components/BlogShareButtons";
 import RelatedPosts from "@/components/RelatedPosts";
@@ -34,7 +35,7 @@ export async function generateMetadata({
 
   const postPath = `/blog/${slug}`;
   return {
-    title: post.title,
+    title: post.seoTitle ?? post.title,
     description: post.description,
     keywords: post.keywords,
     alternates: alternatesFor(postPath, locale as Locale),
@@ -42,7 +43,7 @@ export async function generateMetadata({
       type: "article",
       locale: ogLocaleFor(locale),
       url: localizedPath(postPath, locale as Locale),
-      title: post.title,
+      title: post.seoTitle ?? post.title,
       description: post.description,
       publishedTime: post.date,
       modifiedTime: post.lastModified,
@@ -50,7 +51,7 @@ export async function generateMetadata({
     },
     twitter: {
       card: "summary_large_image",
-      title: post.title,
+      title: post.seoTitle ?? post.title,
       description: post.description,
     },
   };
@@ -169,6 +170,9 @@ export default async function BlogPost({
   // MDX CTA components with localized default copy; MDX-supplied props (if any)
   // still override these defaults.
   const components = {
+    AssessmentCTA: ({ children }: { children?: React.ReactNode }) => (
+      <BlogCtaLink href="/quiz" ctaText="Take the free AICareerPivot assessment" ctaLocation="blog_assessment" blogSlug={slug}>{children}</BlogCtaLink>
+    ),
     FreeSnapshotCTA: (props: Record<string, unknown>) => (
       <FreeSnapshotCTA
         heading={t("cta.free.heading")}
@@ -328,7 +332,8 @@ export default async function BlogPost({
             />
           )}
 
-          <article className="prose prose-invert prose-teal max-w-none prose-headings:font-bold prose-a:text-teal-400 prose-a:no-underline hover:prose-a:underline">
+          <ArticleDepthTracker slug={slug} />
+          <article id="blog-article" className="prose prose-invert prose-teal max-w-none prose-headings:font-bold prose-a:text-teal-400 prose-a:no-underline hover:prose-a:underline">
             <MDXRemote source={post.content} components={components} />
           </article>
 

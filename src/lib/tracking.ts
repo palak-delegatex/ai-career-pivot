@@ -771,3 +771,8 @@ export function trackConsentSubmitted(props: {
 }) {
   capture("consent_submitted", { ...props, opted_in: props.choice !== "declined" });
 }
+
+// Editorial depth milestones contain only public article identifiers, never reader input.
+export function trackArticleDepth(props: { blog_slug: string; milestone: "50_percent" | "day_7" }) {
+  capture("article_depth_reached", props);
+}

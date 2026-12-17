@@ -28,6 +28,10 @@ export interface HowToSpec {
 
 export interface PostFrontmatter {
   title: string;
+  seoTitle?: string;
+  featureLabel?: string;
+  featureCopy?: string;
+  readingTime?: string;
   description: string;
   date: string;
   /**
@@ -79,12 +83,15 @@ export function getAllPosts(): Omit<Post, "content">[] {
       return {
         slug,
         title: fm.title,
+        seoTitle: fm.seoTitle,
+        featureLabel: fm.featureLabel,
+        featureCopy: fm.featureCopy,
         description: fm.description,
         date: fm.date,
         keywords: fm.keywords ?? [],
         tldr: fm.tldr,
         pinned: fm.pinned ?? false,
-        readingTime: stats.text,
+        readingTime: fm.readingTime ?? stats.text,
         excerpt,
         lastModified: fm.updated ?? fm.date,
       };
@@ -116,13 +123,14 @@ export function getPost(slug: string): Post | null {
   return {
     slug,
     title: fm.title,
+    seoTitle: fm.seoTitle,
     description: fm.description,
     date: fm.date,
     keywords: fm.keywords ?? [],
     tldr: fm.tldr,
     faq: fm.faq,
     howto: fm.howto,
-    readingTime: stats.text,
+    readingTime: fm.readingTime ?? stats.text,
     excerpt,
     content,
     lastModified: fm.updated ?? fm.date,
