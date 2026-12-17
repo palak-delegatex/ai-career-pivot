@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import type { Post } from "@/lib/blog";
 import { motion, useInView, useMotionValue, useTransform, useSpring } from "framer-motion";
 import { useRef, useEffect, useCallback } from "react";
+import FeaturedCareerGuide from "@/components/blog/FeaturedCareerGuide";
 import SiteNav from "@/components/SiteNav";
 import VoicesOfTheAIEra from "@/components/VoicesOfTheAIEra";
 import FeatureShowcase from "@/components/FeatureShowcase";
@@ -641,6 +642,8 @@ export default function HomeClient({ recentPosts }: { recentPosts: Omit<Post, "c
             </AnimatedSection>
           </div>
         </section>
+
+        <FeaturedCareerGuide />
 
         {/* Blog preview */}
         <section className="py-20 px-6 border-t border-slate-800/60">

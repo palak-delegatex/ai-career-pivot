@@ -1,8 +1,13 @@
 import posthog from "posthog-js";
+import { CAREER_GUIDE_SLUG, GUIDE_CAMPAIGN, GUIDE_ATTRIBUTION_KEY, readGuideAttribution, rememberGuideVisit } from "./career-guide";
 
 function capture(event: string, properties?: Record<string, unknown>) {
   if (typeof window !== "undefined" && posthog.__loaded) {
-    posthog.capture(event, properties);
+    if (posthog.has_opted_out_capturing()) {
+      try { localStorage.removeItem(GUIDE_ATTRIBUTION_KEY); } catch { /* unavailable storage */ }
+      return;
+    }
+    posthog.capture(event, { ...readGuideAttribution(), ...properties });
   }
 }
 
@@ -770,4 +775,19 @@ export function trackConsentSubmitted(props: {
   choice: "named" | "anonymous" | "declined";
 }) {
   capture("consent_submitted", { ...props, opted_in: props.choice !== "declined" });
+}
+
+
+
+export function trackGuideEvent(event: "homepage_featured_card_impression" | "homepage_featured_card_click" | "article_engaged_reading", props?: Record<string, unknown>) {
+  capture(event, { content_slug: CAREER_GUIDE_SLUG, campaign: GUIDE_CAMPAIGN, ...props });
+}
+
+export function trackGuideImpression(visitId: string) {
+  if (typeof window === "undefined" || !posthog.__loaded || posthog.has_opted_out_capturing()) return;
+  capture("article_impression", { ...rememberGuideVisit(), article_visit_id: visitId });
+}
+
+export function trackFreeUploadCompleted() {
+  capture("free_upload_completed");
 }
