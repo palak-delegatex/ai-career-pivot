@@ -11,9 +11,9 @@ import { NextRequest, NextResponse } from "next/server";
 // deterministic weighted-scoring model, so it's instant, free, and testable.
 
 // ── Answer vocabulary (kept in sync with the client's option ids) ────────────
-export const YEARS_OPTIONS = ["0-2", "3-5", "6-10", "10+"] as const;
-export const TIMELINE_OPTIONS = ["asap", "3-6mo", "6-12mo", "exploring"] as const;
-export const INTEREST_OPTIONS = [
+const YEARS_OPTIONS = ["0-2", "3-5", "6-10", "10+"] as const;
+const TIMELINE_OPTIONS = ["asap", "3-6mo", "6-12mo", "exploring"] as const;
+const INTEREST_OPTIONS = [
   "build",
   "data",
   "product",

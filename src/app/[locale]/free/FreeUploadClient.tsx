@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useLocale } from "next-intl";
 import {
   trackFreeUploadStarted,
+  trackFreeUploadCompleted,
   trackFreeSnapshotStreaming,
   markFreeLanding,
   trackFreeTimeToAha,
@@ -364,6 +365,7 @@ export default function FreeUploadClient({
       }
 
       sessionStorage.setItem("free_snapshot", JSON.stringify(snapshot));
+      trackFreeUploadCompleted();
       if (profile) sessionStorage.setItem("free_profile", JSON.stringify(profile));
       // Kick the gamified ATS score (AIC-879 §2) in the background — only when
       // the visitor pasted a JD in the quick-check, the one case where we have a

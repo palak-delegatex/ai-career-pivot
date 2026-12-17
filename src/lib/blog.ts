@@ -28,6 +28,9 @@ export interface HowToSpec {
 
 export interface PostFrontmatter {
   title: string;
+  reviewed?: string;
+  language?: string;
+  faqInContent?: boolean;
   description: string;
   date: string;
   /**
@@ -121,6 +124,9 @@ export function getPost(slug: string): Post | null {
     keywords: fm.keywords ?? [],
     tldr: fm.tldr,
     faq: fm.faq,
+    reviewed: fm.reviewed,
+    language: fm.language,
+    faqInContent: fm.faqInContent,
     howto: fm.howto,
     readingTime: stats.text,
     excerpt,

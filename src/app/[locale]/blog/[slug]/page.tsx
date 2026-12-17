@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
+import GuideReadingTracker from "@/components/blog/GuideReadingTracker";
+import { CAREER_GUIDE_SLUG } from "@/lib/career-guide";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import { getTranslations } from "next-intl/server";
 import { getAllSlugs, getPost } from "@/lib/blog";
@@ -169,6 +171,9 @@ export default async function BlogPost({
   // MDX CTA components with localized default copy; MDX-supplied props (if any)
   // still override these defaults.
   const components = {
+    a: ({ href = "", children, ...props }: React.ComponentProps<"a">) => slug === CAREER_GUIDE_SLUG && href.startsWith("/free?") ? (
+      <BlogCtaLink href={href} ctaText="Map my transferable skills" ctaLocation="blog_guide" blogSlug={slug}>{children}</BlogCtaLink>
+    ) : <a href={href} {...props}>{children}</a>,
     FreeSnapshotCTA: (props: Record<string, unknown>) => (
       <FreeSnapshotCTA
         heading={t("cta.free.heading")}
@@ -198,7 +203,7 @@ export default async function BlogPost({
     ),
   };
 
-  const canonicalUrl = `https://ai-career-pivot.com/blog/${slug}`;
+  const canonicalUrl = `https://ai-career-pivot.com${localizedPath(`/blog/${slug}`, locale as Locale)}`;
 
   // Speakable (AIC-1192): point voice/answer engines at the concise,
   // spoken-answer-ready sections that actually render on this post — the Key
@@ -211,7 +216,8 @@ export default async function BlogPost({
 
   const articleSchema = {
     "@context": "https://schema.org",
-    "@type": "BlogPosting",
+    "@type": slug === CAREER_GUIDE_SLUG ? "Article" : "BlogPosting",
+    inLanguage: post.language ?? "en",
     headline: post.title,
     description: post.description,
     // Article rich-result eligibility requires an image; point at the
@@ -243,8 +249,8 @@ export default async function BlogPost({
   };
 
   const crumbs = breadcrumbSchema([
-    { name: "Blog", path: "/blog" },
-    { name: post.title, path: `/blog/${slug}` },
+    { name: "Blog", path: localizedPath("/blog", locale as Locale) },
+    { name: post.title, path: localizedPath(`/blog/${slug}`, locale as Locale) },
   ]);
 
   const faqSchema =
@@ -287,7 +293,7 @@ export default async function BlogPost({
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(jsonLd),
+          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
         }}
       />
       <div className="min-h-screen bg-gray-950 text-white">
@@ -304,6 +310,7 @@ export default async function BlogPost({
           <header className="mb-10">
             <time className="text-sm text-slate-500 block mb-3">
               {new Date(post.date).toLocaleDateString(locale, {
+                timeZone: "UTC",
                 year: "numeric",
                 month: "long",
                 day: "numeric",
@@ -317,7 +324,7 @@ export default async function BlogPost({
               {post.title}
             </h1>
             <p className="text-xs text-slate-600 mt-2">
-              {t("post.lastUpdatedLabel")} {new Date(post.lastModified).toLocaleDateString(locale, { year: "numeric", month: "long", day: "numeric" })}
+              {t("post.lastUpdatedLabel")} {new Date(post.lastModified).toLocaleDateString(locale, { timeZone: "UTC", year: "numeric", month: "long", day: "numeric" })}
             </p>
           </header>
 
@@ -328,7 +335,9 @@ export default async function BlogPost({
             />
           )}
 
-          <article className="prose prose-invert prose-teal max-w-none prose-headings:font-bold prose-a:text-teal-400 prose-a:no-underline hover:prose-a:underline">
+          {post.language === "en" && locale !== "en" && <p lang="en" className="mb-6 text-sm text-slate-400">This guide is available in English. Navigation remains in your selected language.</p>}
+          {slug === CAREER_GUIDE_SLUG && <GuideReadingTracker />}
+          <article lang={post.language ?? "en"} id="blog-article" className="prose prose-invert prose-teal max-w-none prose-headings:font-bold prose-a:text-teal-400 prose-a:no-underline hover:prose-a:underline">
             <MDXRemote source={post.content} components={components} />
           </article>
 
@@ -343,7 +352,7 @@ export default async function BlogPost({
               end-of-page). Traffic lever — does NOT touch the frozen funnel. */}
           <RelatedPosts slug={slug} />
 
-          {post.faq && post.faq.length > 0 && (
+          {!post.faqInContent && post.faq && post.faq.length > 0 && (
             <BlogFaqAccordion items={post.faq} heading={t("post.faqHeading")} />
           )}
         </div>
